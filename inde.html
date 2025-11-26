@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kawaii Birthday Surprise 🎂💖</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --pink-bg: #ffe4f2;
+      --text-main: #ff3c89;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Baloo 2", system-ui;
+      min-height: 100vh;
+      padding: 24px;
+      background: linear-gradient(135deg,#ffe0f7,#ffd1ef,#ffc1e8);
+      overflow-x: hidden;
+      color: var(--text-main);
+    }
+
+    .wrapper {
+      max-width: 960px;
+      margin: auto;
+      background: white;
+      padding: 26px;
+      border-radius: 26px;
+      border: 3px solid #ffbde3;
+      box-shadow: 0 8px 30px rgba(255,105,180,.35);
+      position: relative;
+      backdrop-filter: blur(12px);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width:800px){
+      .layout {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(255,255,255,0.9);
+      padding: 20px;
+      border-radius: 22px;
+      border: 2px solid #ffd2f4;
+      box-shadow: 0 8px 20px rgba(255,120,186,.25);
+    }
+
+    /* HEART GAME */
+    .game-grid {display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+    .game-bubble {
+      font-size:1.4rem;padding:8px;border:none;border-radius:999px;
+      background:#ffe3f6;cursor:pointer;box-shadow:0 4px 8px rgba(255,120,186,.3);
+    }
+    .game-bubble.collected {opacity:0.35;}
+
+    /* VIDEO */
+    .video-section {
+      margin-top:16px;
+      padding:14px;
+      border:2px dashed #ffc4ec;
+      border-radius:20px;
+      background:#fff0fa;
+      display:none;
+      opacity:0;
+      transition:.4s;
+    }
+    .video-section.show {
+      display:block !important;
+      opacity:1 !important;
+      z-index:50 !important;
+    }
+    .video-frame-wrap {
+      width:100%;padding-top:56%;position:relative;border-radius:16px;
+      overflow:hidden;border:2px solid #ffbdea;box-shadow:0 6px 18px rgba(255,120,186,.3);
+    }
+    .video-frame-wrap iframe {
+      position:absolute;inset:0;width:100%;height:100%;border:none;
+    }
+
+    /* CAKE MINIGAME */
+    #cake-minigame {
+      margin-top:20px;text-align:center;padding:16px;
+      border:2px dashed #ffc4ec;border-radius:20px;background:#fff1fa;
+      display:none;
+    }
+    #cakeCanvas {
+      width:100%;max-width:330px;background:#ffe0f5;border-radius:20px;
+      margin-top:12px;cursor:crosshair;display:block;margin-left:auto;margin-right:auto;
+    }
+    #cake-done {display:none;margin-top:10px;font-weight:700;color:#ff3c89;}
+
+    /* CURSOR HEART TRAIL */
+    .heart-trail {
+      position:fixed;font-size:1.2rem;pointer-events:none;z-index:9999;
+      animation:heartFloat 1s ease-out forwards;
+    }
+    @keyframes heartFloat {
+      0%{opacity:1;transform:translateY(0) scale(1);}
+      100%{opacity:0;transform:translateY(-40px) scale(.4);}
+    }
+
+    /* EMOJI RAIN FIXED */
+    #emoji-rain {
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:9998;
+      overflow:visible;
+    }
+    .emoji-drop {
+      position:fixed;
+      top:-2rem;
+      font-size:2rem;
+      animation:fall linear forwards;
+    }
+    @keyframes fall {
+      0%{transform:translateY(-10vh);opacity:0;}
+      10%{opacity:1;}
+      100%{transform:translateY(120vh);opacity:0;}
+    }
+
+  </style>
+</head>
+
+<body>
+<div id="emoji-rain"></div>
+
+<div class="wrapper">
+
+  <h1 style="text-align:center;margin-bottom:10px;">Happiest Birthday, Cutiepie 🎀💖</h1>
+  <p style="text-align:center;margin-bottom:20px;">A tiny magical universe just for your day.</p>
+
+  <section class="layout">
+
+    <!-- LEFT -->
+    <div class="card">
+      <p>Today the world sparkles brighter because it’s <strong>your birthday</strong>.  
+      Sending softness, frosting, and magic your way. 🎀✨</p>
+
+      <div id="cake-minigame">
+        <h3>Cut the Birthday Cake 🎂✨</h3>
+        <p>Drag to slice!</p>
+        <canvas id="cakeCanvas"></canvas>
+        <p id="cake-done">Yay! Cake sliced! 🎉</p>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="card">
+
+      <h3>🧸 Kawaii Heart Hunt</h3>
+      <p>Find all <strong>5 hearts</strong> to unlock your surprise!</p>
+
+      <div id="game-grid" class="game-grid">
+        <button class="game-bubble" data-heart="true">💗</button>
+        <button class="game-bubble" data-heart="false">🎂</button>
+        <button class="game-bubble" data-heart="true">💗</button>
+        <button class="game-bubble" data-heart="false">🧸</button>
+
+        <button class="game-bubble" data-heart="false">🌈</button>
+        <button class="game-bubble" data-heart="true">💗</button>
+        <button class="game-bubble" data-heart="false">🍓</button>
+        <button class="game-bubble" data-heart="true">💗</button>
+
+        <button class="game-bubble" data-heart="false">✨</button>
+        <button class="game-bubble" data-heart="false">🎀</button>
+        <button class="game-bubble" data-heart="true">💗</button>
+        <button class="game-bubble" data-heart="false">🧁</button>
+      </div>
+
+      <p>Hearts found: <span id="hf">0</span> / 5</p>
+
+      <div id="video-section" class="video-section">
+        <p><strong>🎉 Surprise Unlocked!</strong></p>
+        <div class="video-frame-wrap">
+          <iframe
+            id="yt-frame"
+            src=""
+            allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   EMOJI RAIN (FIXED)
+   ============================================================ */
+const emojiRain = document.getElementById("emoji-rain");
+const rainEmojis = ["🎀","💖","✨","🎂","🌸","🧸","💕","💌","🧁"];
+
+function spawnEmoji(){
+  const span = document.createElement("span");
+  span.className = "emoji-drop";
+  span.textContent = rainEmojis[Math.floor(Math.random()*rainEmojis.length)];
+  span.style.left = Math.random()*100 + "vw";
+  span.style.animationDuration = (3 + Math.random()*2) + "s";
+  emojiRain.appendChild(span);
+  span.addEventListener("animationend",()=>span.remove());
+}
+setInterval(spawnEmoji, 240);
+
+
+/* ============================================================
+   HEART GAME + VIDEO REVEAL FIX
+   ============================================================ */
+const bubbles = [...document.querySelectorAll(".game-bubble")];
+let heartsFound = 0;
+const hf = document.getElementById("hf");
+const videoSection = document.getElementById("video-section");
+const ytFrame = document.getElementById("yt-frame");
+const cakeMinigame = document.getElementById("cake-minigame");
+
+bubbles.forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    if(btn.dataset.heart==="true" && !btn.classList.contains("collected")){
+      btn.classList.add("collected");
+      heartsFound++;
+      hf.textContent = heartsFound;
+
+      if(heartsFound === 5){
+        videoSection.classList.add("show");
+
+        // FIX: FORCE video appears
+        ytFrame.src = "https://www.youtube.com/embed/CVa4sqYZQ1c?autoplay=1&rel=0";
+
+        cakeMinigame.style.display = "block";
+        initCake();
+      }
+    }
+  });
+});
+
+
+/* ============================================================
+   CAKE MINIGAME (WORKING)
+   ============================================================ */
+let cakeCanvas = document.getElementById("cakeCanvas");
+let cakeCtx;
+let drawing=false;
+let lastX=null,lastY=null;
+let totalStroke=0;
+const cakeDone=document.getElementById("cake-done");
+
+function initCake(){
+  cakeCanvas.width=320;
+  cakeCanvas.height=320;
+  cakeCtx=cakeCanvas.getContext("2d");
+  drawCakeArt();
+}
+
+function drawCakeArt(){
+  const s=320;
+  const ctx=cakeCtx;
+
+  ctx.fillStyle="#ffe8f6";
+  ctx.fillRect(0,0,s,s);
+
+  ctx.fillStyle="#ffb4dd";
+  ctx.fillRect(60,160,200,120);
+
+  ctx.fillStyle="#ffcae8";
+  ctx.fillRect(80,90,160,90);
+
+  ctx.fillStyle="#fff1fa";
+  ctx.beginPath();
+  ctx.ellipse(160,140,70,30,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#ff9cd2";
+  ctx.beginPath();
+  ctx.ellipse(160,90,70,25,0,0,Math.PI*2);
+  ctx.fill();
+}
+
+function startDraw(x,y){drawing=true;lastX=x;lastY=y;}
+function stopDraw(){drawing=false;lastX=null;lastY=null;}
+
+function cutLine(x,y){
+  if(!drawing)return;
+
+  cakeCtx.strokeStyle="#ff0077";
+  cakeCtx.lineWidth=5;
+  cakeCtx.lineCap="round";
+
+  cakeCtx.beginPath();
+  cakeCtx.moveTo(lastX,lastY);
+  cakeCtx.lineTo(x,y);
+  cakeCtx.stroke();
+
+  lastX=x;lastY=y;
+
+  totalStroke++;
+  if(totalStroke>180){
+    cakeDone.style.display="block";
+  }
+}
+
+cakeCanvas.addEventListener("mousedown",e=>{
+  const r=cakeCanvas.getBoundingClientRect();
+  startDraw(e.clientX-r.left,e.clientY-r.top);
+});
+cakeCanvas.addEventListener("mouseup",stopDraw);
+cakeCanvas.addEventListener("mouseout",stopDraw);
+cakeCanvas.addEventListener("mousemove",e=>{
+  const r=cakeCanvas.getBoundingClientRect();
+  cutLine(e.clientX-r.left,e.clientY-r.top);
+});
+
+/* Touch */
+cakeCanvas.addEventListener("touchstart",e=>{
+  const r=cakeCanvas.getBoundingClientRect();
+  startDraw(e.touches[0].clientX-r.left,e.touches[0].clientY-r.top);
+});
+cakeCanvas.addEventListener("touchend",stopDraw);
+cakeCanvas.addEventListener("touchmove",e=>{
+  const r=cakeCanvas.getBoundingClientRect();
+  cutLine(e.touches[0].clientX-r.left,e.touches[0].clientY-r.top);
+});
+
+
+/* ============================================================
+   CURSOR HEART TRAIL 💗
+   ============================================================ */
+document.addEventListener("mousemove",e=>{
+  const h=document.createElement("div");
+  h.className="heart-trail";
+  h.textContent=["💗","💖","💕"][Math.floor(Math.random()*3)];
+  h.style.left=e.pageX+"px";
+  h.style.top=e.pageY+"px";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),900);
+});
+</script>
+
+</body>
+</html>
